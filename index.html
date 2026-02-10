@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Options vs Stocks Profit Forecaster</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --border: #2a2d3a;
+    --text: #e1e4ed;
+    --muted: #8b8fa3;
+    --accent: #6366f1;
+    --accent2: #22c55e;
+    --red: #ef4444;
+    --orange: #f59e0b;
+    --cyan: #06b6d4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+  .layout {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .panel h2 {
+    font-size: 16px;
+    margin-bottom: 20px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .input-group {
+    margin-bottom: 16px;
+  }
+  .input-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .input-group input, .input-group select {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-group input:focus, .input-group select:focus {
+    border-color: var(--accent);
+  }
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+  }
+  button.calc {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--accent), #818cf8);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  button.calc:hover { opacity: 0.9; }
+  button.calc:disabled { opacity: 0.5; cursor: not-allowed; }
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .chart-container {
+    position: relative;
+    height: 420px;
+  }
+  canvas { width: 100% !important; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .summary-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .summary-card .label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .summary-card .value {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .summary-card .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .green { color: var(--accent2); }
+  .red { color: var(--red); }
+  .orange { color: var(--orange); }
+  .cyan { color: var(--cyan); }
+  .purple { color: var(--accent); }
+  .tooltip-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.5;
+    padding: 10px;
+    background: var(--bg);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .scenario-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .scenario-tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .scenario-tab.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .scenario-tab:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  tr:hover td { background: rgba(99, 102, 241, 0.05); }
+  .disclaimer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 20px;
+    padding: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Ticker search */
+  .ticker-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: end;
+  }
+  .ticker-row .input-group { margin-bottom: 0; }
+  button.fetch-btn {
+    padding: 10px 18px;
+    background: var(--accent2);
+    border: none;
+    border-radius: 8px;
+    color: #0f1117;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    height: 40px;
+    transition: opacity 0.2s;
+  }
+  button.fetch-btn:hover { opacity: 0.85; }
+  button.fetch-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .status-bar {
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .status-bar.info { display: block; background: rgba(99,102,241,0.12); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.25); }
+  .status-bar.success { display: block; background: rgba(34,197,94,0.12); color: #86efac; border: 1px solid rgba(34,197,94,0.25); }
+  .status-bar.error { display: block; background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+
+  .live-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(34,197,94,0.15);
+    color: var(--accent2);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .stock-info {
+    display: none;
+    padding: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+  .stock-info .name { font-weight: 700; font-size: 15px; color: var(--text); }
+  .stock-info .price { font-size: 22px; font-weight: 700; margin: 4px 0; }
+  .stock-info .detail { color: var(--muted); font-size: 12px; }
+
+  .chain-section {
+    display: none;
+    margin-bottom: 16px;
+  }
+  .chain-section.visible { display: block; }
+
+  .option-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .option-card:hover { border-color: var(--accent); background: rgba(99,102,241,0.06); }
+  .option-card.selected { border-color: var(--accent); background: rgba(99,102,241,0.1); }
+  .option-card .strike-label { font-weight: 600; }
+  .option-card .mid-price { color: var(--cyan); font-weight: 600; }
+  .option-card .iv-label { color: var(--orange); font-size: 12px; }
+  .option-card .bid-ask { color: var(--muted); font-size: 12px; }
+  .option-card .itm-badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(34,197,94,0.15);
+    color: var(--accent2);
+    font-weight: 600;
+  }
+  .option-card .otm-badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(239,68,68,0.15);
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  .chain-scroll {
+    max-height: 260px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .chain-scroll::-webkit-scrollbar { width: 5px; }
+  .chain-scroll::-webkit-scrollbar-track { background: var(--bg); }
+  .chain-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .expiry-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .expiry-chip {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .expiry-chip.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .expiry-chip:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .expiry-chip .dte { font-size: 10px; opacity: 0.7; margin-left: 2px; }
+
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Options vs Stocks Profit Forecaster</h1>
+<p class="subtitle">Compare potential returns from buying call/put options versus holding stock &mdash; powered by live Yahoo Finance data</p>
+
+<div class="layout">
+  <!-- Left Panel: Inputs -->
+  <div class="panel" id="inputPanel">
+    <h2>Live Market Data <span class="live-badge" id="liveBadge" style="display:none;">LIVE</span></h2>
+
+    <div class="ticker-row">
+      <div class="input-group">
+        <label>Ticker Symbol</label>
+        <input type="text" id="ticker" value="AAPL" placeholder="e.g. AAPL, TSLA, SPY" style="text-transform:uppercase;">
+      </div>
+      <button class="fetch-btn" id="fetchBtn" onclick="fetchLiveData()">Load</button>
+    </div>
+
+    <div id="statusBar" class="status-bar"></div>
+
+    <div id="stockInfo" class="stock-info">
+      <div class="name" id="stockName">--</div>
+      <div class="price" id="stockLivePrice">--</div>
+      <div class="detail" id="stockDetail">--</div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Options Chain Section -->
+    <div id="chainSection" class="chain-section">
+      <h2 style="margin-bottom:12px;">Options Chain</h2>
+
+      <div class="input-row" style="margin-bottom:12px;">
+        <div class="input-group">
+          <label>Option Type</label>
+          <select id="optionType" onchange="renderChain()">
+            <option value="call">Calls</option>
+            <option value="put">Puts</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Investment ($)</label>
+          <input type="number" id="investment" value="10000" min="1" step="100">
+        </div>
+      </div>
+
+      <label style="font-size:13px;color:var(--muted);margin-bottom:8px;display:block;font-weight:500;">Expiration Date</label>
+      <div class="expiry-chips" id="expiryChips"></div>
+
+      <label style="font-size:13px;color:var(--muted);margin-bottom:8px;display:block;font-weight:500;">Select a Contract</label>
+      <div class="chain-scroll" id="chainList"></div>
+
+      <hr class="divider">
+    </div>
+
+    <!-- Manual fallback / display fields -->
+    <div id="manualSection">
+      <h2 style="margin-bottom:12px;">Position Details</h2>
+      <div class="input-group">
+        <label>Current Stock Price ($)</label>
+        <input type="number" id="stockPrice" value="150" min="0.01" step="0.01">
+      </div>
+
+      <div class="input-group">
+        <label>Investment Amount ($)</label>
+        <input type="number" id="investmentManual" value="10000" min="1" step="100">
+      </div>
+
+      <div class="input-group">
+        <label>Option Type</label>
+        <select id="optionTypeManual">
+          <option value="call">Call (Bullish)</option>
+          <option value="put">Put (Bearish)</option>
+        </select>
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <label>Strike Price ($)</label>
+          <input type="number" id="strikePrice" value="155" min="0.01" step="0.01">
+        </div>
+        <div class="input-group">
+          <label>Option Premium ($)</label>
+          <input type="number" id="premium" value="5.00" min="0.01" step="0.01">
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <label>Days to Expiry</label>
+          <input type="number" id="daysToExpiry" value="30" min="1" max="730">
+        </div>
+        <div class="input-group">
+          <label>Contracts</label>
+          <input type="number" id="contracts" value="0" min="0" readonly style="color:var(--cyan);">
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <label>Implied Volatility (%)</label>
+          <input type="number" id="iv" value="30" min="1" max="300" step="1">
+        </div>
+        <div class="input-group">
+          <label>Risk-Free Rate (%)</label>
+          <input type="number" id="riskFreeRate" value="5.0" min="0" max="20" step="0.1">
+        </div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>Price Range to Forecast (%)</label>
+      <input type="number" id="priceRange" value="30" min="5" max="100" step="5">
+    </div>
+
+    <button class="calc" onclick="calculate()">Forecast Profits</button>
+
+    <div class="tooltip-note" style="margin-top:16px;">
+      <strong>How it works:</strong><br>
+      1. Enter a ticker and click <strong>Load</strong> to fetch live price &amp; options chain from Yahoo Finance.<br>
+      2. Pick an expiry and click a contract to auto-fill all fields.<br>
+      3. Click <strong>Forecast Profits</strong> to compare stock vs option returns.<br><br>
+      Uses Black-Scholes for mid-term pricing. Contracts = investment / (premium &times; 100). Data via Yahoo Finance (15-min delay).
+    </div>
+  </div>
+
+  <!-- Right Panel: Results -->
+  <div class="right-col">
+    <div class="panel">
+      <h2>Profit / Loss Chart</h2>
+      <div class="chart-container">
+        <canvas id="chart"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Summary at Expiry</h2>
+      <div class="summary-grid" id="summaryGrid">
+        <div class="summary-card">
+          <div class="label">Stock Breakeven</div>
+          <div class="value" id="stockBE">--</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Option Breakeven</div>
+          <div class="value" id="optionBE">--</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Max Stock Loss</div>
+          <div class="value red" id="stockMaxLoss">--</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Max Option Loss</div>
+          <div class="value red" id="optionMaxLoss">--</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Stock P&L at +20%</div>
+          <div class="value" id="stockUpside">--</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Option P&L at +20%</div>
+          <div class="value" id="optionUpside">--</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Leverage Ratio</div>
+          <div class="value cyan" id="leverage">--</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Capital at Risk</div>
+          <div class="value orange" id="capitalRisk">--</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Scenario Table</h2>
+      <div class="scenario-tabs">
+        <div class="scenario-tab active" data-view="expiry" onclick="switchView(this)">At Expiry</div>
+        <div class="scenario-tab" data-view="mid" onclick="switchView(this)">Mid-Term</div>
+      </div>
+      <div class="table-wrap">
+        <table id="scenarioTable">
+          <thead>
+            <tr>
+              <th>Future Price</th>
+              <th>% Move</th>
+              <th>Stock P&L</th>
+              <th>Stock ROI</th>
+              <th>Option P&L</th>
+              <th>Option ROI</th>
+              <th>Winner</th>
+            </tr>
+          </thead>
+          <tbody id="scenarioBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  This tool is for educational purposes only. It does not constitute financial advice. Options trading involves significant risk.
+  Past performance does not guarantee future results. Data from Yahoo Finance may be delayed up to 15 minutes. Consult a licensed financial advisor before making investment decisions.
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+let chartInstance = null;
+let currentView = 'expiry';
+let lastResults = null;
+let optionsData = null; // full options chain response
+let selectedExpiry = null;
+let liveMode = false;
+
+// ===== CORS PROXY HELPERS =====
+// We try multiple proxies in order of reliability
+const PROXIES = [
+  url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  url => `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
+];
+
+async function fetchWithProxy(url) {
+  let lastError;
+  for (const proxyFn of PROXIES) {
+    try {
+      const proxyUrl = proxyFn(url);
+      const resp = await fetch(proxyUrl, { signal: AbortSignal.timeout(12000) });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const text = await resp.text();
+      // Handle allorigins wrapper
+      try {
+        const json = JSON.parse(text);
+        return json;
+      } catch {
+        throw new Error('Invalid JSON response');
+      }
+    } catch (e) {
+      lastError = e;
+      continue;
+    }
+  }
+  throw lastError || new Error('All proxies failed');
+}
+
+// ===== STATUS BAR =====
+function setStatus(msg, type) {
+  const bar = document.getElementById('statusBar');
+  bar.className = 'status-bar ' + type;
+  bar.innerHTML = msg;
+}
+
+// ===== FETCH LIVE DATA =====
+async function fetchLiveData() {
+  const ticker = document.getElementById('ticker').value.trim().toUpperCase();
+  if (!ticker) return;
+
+  const btn = document.getElementById('fetchBtn');
+  btn.disabled = true;
+  btn.textContent = 'Loading...';
+  setStatus('<span class="spinner"></span>Fetching live data for ' + ticker + '...', 'info');
+
+  try {
+    // Fetch stock quote + options chain in parallel
+    const quoteUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=5d&includePrePost=false`;
+    const optionsUrl = `https://query1.finance.yahoo.com/v7/finance/options/${ticker}`;
+
+    const [quoteData, optionsResp] = await Promise.all([
+      fetchWithProxy(quoteUrl),
+      fetchWithProxy(optionsUrl).catch(() => null)
+    ]);
+
+    // Parse stock quote
+    const result = quoteData?.chart?.result?.[0];
+    if (!result) throw new Error('Ticker not found. Check the symbol and try again.');
+
+    const meta = result.meta;
+    const currentPrice = meta.regularMarketPrice;
+    const prevClose = meta.chartPreviousClose || meta.previousClose;
+    const change = currentPrice - prevClose;
+    const changePct = (change / prevClose) * 100;
+    const currency = meta.currency || 'USD';
+    const exchange = meta.exchangeName || '';
+    const name = meta.shortName || meta.symbol || ticker;
+
+    // Update stock info display
+    document.getElementById('stockInfo').style.display = 'block';
+    document.getElementById('stockName').textContent = `${name} (${ticker})`;
+    document.getElementById('stockLivePrice').innerHTML = `$${currentPrice.toFixed(2)} <span style="font-size:14px;color:${change >= 0 ? 'var(--accent2)' : 'var(--red)'};">${change >= 0 ? '+' : ''}${change.toFixed(2)} (${changePct >= 0 ? '+' : ''}${changePct.toFixed(2)}%)</span>`;
+    document.getElementById('stockDetail').textContent = `${exchange} · ${currency} · Prev Close: $${prevClose.toFixed(2)}`;
+
+    // Set stock price input
+    document.getElementById('stockPrice').value = currentPrice.toFixed(2);
+    document.getElementById('liveBadge').style.display = 'inline';
+
+    // Parse options chain
+    if (optionsResp && optionsResp.optionChain?.result?.[0]) {
+      optionsData = optionsResp.optionChain.result[0];
+      renderExpiryChips();
+      document.getElementById('chainSection').classList.add('visible');
+      liveMode = true;
+      setStatus('Loaded ' + ticker + ' stock price and options chain.', 'success');
+    } else {
+      // Options chain failed but stock worked - try to fetch options without crumb
+      optionsData = null;
+      document.getElementById('chainSection').classList.remove('visible');
+      liveMode = false;
+      setStatus('Loaded ' + ticker + ' stock price. Options chain unavailable (may require market hours or no options listed).', 'success');
+    }
+
+  } catch (err) {
+    setStatus('Error: ' + err.message, 'error');
+    document.getElementById('liveBadge').style.display = 'none';
+    document.getElementById('stockInfo').style.display = 'none';
+    document.getElementById('chainSection').classList.remove('visible');
+    liveMode = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Load';
+  }
+}
+
+// ===== RENDER EXPIRY CHIPS =====
+function renderExpiryChips() {
+  if (!optionsData) return;
+  const container = document.getElementById('expiryChips');
+  container.innerHTML = '';
+
+  const expirations = optionsData.expirationDates || [];
+  const now = Date.now() / 1000;
+
+  // Show up to 8 nearest expirations
+  const show = expirations.slice(0, 8);
+  show.forEach((ts, i) => {
+    const date = new Date(ts * 1000);
+    const dte = Math.max(0, Math.round((ts - now) / 86400));
+    const label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
+
+    const chip = document.createElement('div');
+    chip.className = 'expiry-chip' + (i === 0 ? ' active' : '');
+    chip.innerHTML = `${label} <span class="dte">${dte}d</span>`;
+    chip.dataset.ts = ts;
+    chip.dataset.dte = dte;
+    chip.onclick = () => selectExpiry(chip, ts, dte);
+    container.appendChild(chip);
+  });
+
+  if (show.length > 0) {
+    selectExpiry(container.firstChild, show[0], Math.max(0, Math.round((show[0] - now) / 86400)));
+  }
+}
+
+async function selectExpiry(el, ts, dte) {
+  document.querySelectorAll('.expiry-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  selectedExpiry = ts;
+
+  // Check if the current optionsData already has this expiry's options
+  const currentOptions = optionsData.options?.[0];
+  if (currentOptions && currentOptions.expirationDate === ts) {
+    renderChain();
+    return;
+  }
+
+  // Need to fetch this specific expiry
+  const ticker = document.getElementById('ticker').value.trim().toUpperCase();
+  try {
+    const url = `https://query1.finance.yahoo.com/v7/finance/options/${ticker}?date=${ts}`;
+    const resp = await fetchWithProxy(url);
+    if (resp.optionChain?.result?.[0]) {
+      // Replace options array with this expiry's data
+      optionsData.options = resp.optionChain.result[0].options;
+      renderChain();
+    }
+  } catch (e) {
+    document.getElementById('chainList').innerHTML = '<div style="color:var(--muted);padding:12px;text-align:center;">Could not load options for this expiry.</div>';
+  }
+}
+
+// ===== RENDER OPTIONS CHAIN =====
+function renderChain() {
+  if (!optionsData || !optionsData.options?.[0]) return;
+  const container = document.getElementById('chainList');
+  container.innerHTML = '';
+
+  const type = document.getElementById('optionType').value;
+  const opts = type === 'call' ? optionsData.options[0].calls : optionsData.options[0].puts;
+  const currentPrice = parseFloat(document.getElementById('stockPrice').value);
+
+  if (!opts || opts.length === 0) {
+    container.innerHTML = '<div style="color:var(--muted);padding:12px;text-align:center;">No contracts available.</div>';
+    return;
+  }
+
+  // Sort by strike
+  const sorted = [...opts].sort((a, b) => a.strike - b.strike);
+
+  // Find ATM index
+  let atmIdx = 0;
+  let minDiff = Infinity;
+  sorted.forEach((o, i) => {
+    const diff = Math.abs(o.strike - currentPrice);
+    if (diff < minDiff) { minDiff = diff; atmIdx = i; }
+  });
+
+  // Show ~15 strikes around ATM
+  const start = Math.max(0, atmIdx - 7);
+  const end = Math.min(sorted.length, atmIdx + 8);
+  const visible = sorted.slice(start, end);
+
+  visible.forEach(opt => {
+    const bid = opt.bid || 0;
+    const ask = opt.ask || 0;
+    const mid = (bid + ask) / 2;
+    const last = opt.lastPrice || mid;
+    const ivPct = opt.impliedVolatility ? (opt.impliedVolatility * 100).toFixed(1) : '--';
+    const itm = opt.inTheMoney;
+    const oi = opt.openInterest || 0;
+    const vol = opt.volume || 0;
+
+    const card = document.createElement('div');
+    card.className = 'option-card';
+    card.innerHTML = `
+      <div>
+        <span class="strike-label">$${opt.strike.toFixed(2)}</span>
+        <span class="${itm ? 'itm-badge' : 'otm-badge'}" style="margin-left:6px;">${itm ? 'ITM' : 'OTM'}</span>
+      </div>
+      <div style="text-align:right;">
+        <div class="mid-price">$${mid > 0 ? mid.toFixed(2) : last.toFixed(2)}</div>
+        <div class="bid-ask">${bid.toFixed(2)} / ${ask.toFixed(2)} &middot; IV: <span class="iv-label">${ivPct}%</span></div>
+        <div class="bid-ask">Vol: ${vol.toLocaleString()} &middot; OI: ${oi.toLocaleString()}</div>
+      </div>
+    `;
+    card.onclick = () => selectOption(opt, card);
+    container.appendChild(card);
+  });
+
+  // Scroll to ATM area
+  const cards = container.children;
+  if (cards.length > 3) {
+    const atmCard = cards[Math.min(7, cards.length - 1)];
+    setTimeout(() => atmCard.scrollIntoView({ block: 'center', behavior: 'smooth' }), 100);
+  }
+}
+
+function selectOption(opt, cardEl) {
+  // Highlight selected card
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  cardEl.classList.add('selected');
+
+  const bid = opt.bid || 0;
+  const ask = opt.ask || 0;
+  const mid = (bid + ask) / 2;
+  const price = mid > 0 ? mid : (opt.lastPrice || 0);
+  const iv = opt.impliedVolatility ? (opt.impliedVolatility * 100) : 30;
+
+  // Get DTE from selected expiry chip
+  const activeChip = document.querySelector('.expiry-chip.active');
+  const dte = activeChip ? parseInt(activeChip.dataset.dte) : 30;
+
+  // Fill manual fields
+  document.getElementById('strikePrice').value = opt.strike.toFixed(2);
+  document.getElementById('premium').value = price.toFixed(2);
+  document.getElementById('iv').value = iv.toFixed(1);
+  document.getElementById('daysToExpiry').value = dte;
+  document.getElementById('optionTypeManual').value = document.getElementById('optionType').value;
+
+  // Sync investment
+  document.getElementById('investmentManual').value = document.getElementById('investment').value;
+
+  autoCalcContracts();
+}
+
+// ===== MATH HELPERS =====
+function normCDF(x) {
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+  const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const sign = x < 0 ? -1 : 1;
+  x = Math.abs(x) / Math.sqrt(2);
+  const t = 1.0 / (1.0 + p * x);
+  const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+  return 0.5 * (1.0 + sign * y);
+}
+
+function blackScholes(S, K, T, r, sigma, type) {
+  if (T <= 0) {
+    if (type === 'call') return Math.max(S - K, 0);
+    return Math.max(K - S, 0);
+  }
+  const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * Math.sqrt(T));
+  const d2 = d1 - sigma * Math.sqrt(T);
+  if (type === 'call') {
+    return S * normCDF(d1) - K * Math.exp(-r * T) * normCDF(d2);
+  }
+  return K * Math.exp(-r * T) * normCDF(-d2) - S * normCDF(-d1);
+}
+
+function formatMoney(v) {
+  const neg = v < 0;
+  const abs = Math.abs(v);
+  let str;
+  if (abs >= 1e6) str = '$' + (abs / 1e6).toFixed(2) + 'M';
+  else if (abs >= 1e3) str = '$' + abs.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+  else str = '$' + abs.toFixed(2);
+  return neg ? '-' + str : str;
+}
+
+function formatPct(v) {
+  return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+}
+
+function autoCalcContracts() {
+  const investment = parseFloat(document.getElementById('investmentManual').value) || 0;
+  const premium = parseFloat(document.getElementById('premium').value) || 0;
+  const contracts = premium > 0 ? Math.floor(investment / (premium * 100)) : 0;
+  document.getElementById('contracts').value = contracts;
+}
+
+['investmentManual', 'premium'].forEach(id => {
+  document.getElementById(id).addEventListener('input', autoCalcContracts);
+});
+autoCalcContracts();
+
+// Enter key on ticker to fetch
+document.getElementById('ticker').addEventListener('keydown', e => {
+  if (e.key === 'Enter') fetchLiveData();
+});
+
+// ===== CALCULATE =====
+function calculate() {
+  const S0 = parseFloat(document.getElementById('stockPrice').value);
+  const investment = parseFloat(document.getElementById('investmentManual').value);
+  const K = parseFloat(document.getElementById('strikePrice').value);
+  const premium = parseFloat(document.getElementById('premium').value);
+  const days = parseInt(document.getElementById('daysToExpiry').value);
+  const iv = parseFloat(document.getElementById('iv').value) / 100;
+  const r = parseFloat(document.getElementById('riskFreeRate').value) / 100;
+  const range = parseFloat(document.getElementById('priceRange').value) / 100;
+  const optType = document.getElementById('optionTypeManual').value;
+
+  if (!S0 || !investment || !K || !premium || !days) {
+    setStatus('Please fill in all fields before forecasting.', 'error');
+    return;
+  }
+
+  const contracts = Math.floor(investment / (premium * 100));
+  document.getElementById('contracts').value = contracts;
+  if (contracts <= 0) {
+    setStatus('Investment too small to buy any contracts at this premium.', 'error');
+    return;
+  }
+  const optionCost = contracts * premium * 100;
+  const sharesStock = investment / S0;
+
+  const T = days / 365;
+  const Tmid = T / 2;
+
+  const steps = 80;
+  const minPrice = S0 * (1 - range);
+  const maxPrice = S0 * (1 + range);
+  const priceStep = (maxPrice - minPrice) / steps;
+
+  const prices = [];
+  const stockPL_expiry = [];
+  const optionPL_expiry = [];
+  const stockPL_mid = [];
+  const optionPL_mid = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const futurePrice = minPrice + i * priceStep;
+    prices.push(futurePrice);
+
+    const sPL = sharesStock * (futurePrice - S0);
+    stockPL_expiry.push(sPL);
+    stockPL_mid.push(sPL);
+
+    let intrinsic;
+    if (optType === 'call') {
+      intrinsic = Math.max(futurePrice - K, 0);
+    } else {
+      intrinsic = Math.max(K - futurePrice, 0);
+    }
+    const optPL_exp = (intrinsic * contracts * 100) - optionCost;
+    optionPL_expiry.push(optPL_exp);
+
+    const midVal = blackScholes(futurePrice, K, Tmid, r, iv, optType);
+    const optPL_mid = (midVal * contracts * 100) - optionCost;
+    optionPL_mid.push(optPL_mid);
+  }
+
+  lastResults = { prices, stockPL_expiry, optionPL_expiry, stockPL_mid, optionPL_mid, S0, K, investment, optionCost, sharesStock, contracts, premium, optType, range };
+
+  renderChart();
+  renderSummary();
+  renderTable();
+}
+
+function renderChart() {
+  if (!lastResults) return;
+  const { prices, stockPL_expiry, optionPL_expiry, stockPL_mid, optionPL_mid } = lastResults;
+  const isExpiry = currentView === 'expiry';
+  const optionData = isExpiry ? optionPL_expiry : optionPL_mid;
+  const stockData = isExpiry ? stockPL_expiry : stockPL_mid;
+
+  const labels = prices.map(p => '$' + p.toFixed(0));
+
+  if (chartInstance) chartInstance.destroy();
+
+  const ctx = document.getElementById('chart').getContext('2d');
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Stock P&L',
+          data: stockData,
+          borderColor: '#22c55e',
+          backgroundColor: 'rgba(34,197,94,0.08)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 0,
+          borderWidth: 2.5,
+        },
+        {
+          label: 'Option P&L',
+          data: optionData,
+          borderColor: '#6366f1',
+          backgroundColor: 'rgba(99,102,241,0.08)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 0,
+          borderWidth: 2.5,
+        },
+        {
+          label: 'Break Even',
+          data: prices.map(() => 0),
+          borderColor: 'rgba(255,255,255,0.15)',
+          borderDash: [6, 4],
+          pointRadius: 0,
+          borderWidth: 1,
+          fill: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          labels: { color: '#8b8fa3', font: { size: 12 } }
+        },
+        tooltip: {
+          backgroundColor: '#1a1d27',
+          borderColor: '#2a2d3a',
+          borderWidth: 1,
+          titleColor: '#e1e4ed',
+          bodyColor: '#e1e4ed',
+          padding: 12,
+          callbacks: {
+            title: (items) => 'Stock at ' + items[0].label,
+            label: (ctx) => {
+              if (ctx.datasetIndex === 2) return null;
+              return ctx.dataset.label + ': ' + formatMoney(ctx.parsed.y);
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#8b8fa3', maxTicksLimit: 12, font: { size: 11 } },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        },
+        y: {
+          ticks: {
+            color: '#8b8fa3',
+            font: { size: 11 },
+            callback: v => formatMoney(v)
+          },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        }
+      }
+    }
+  });
+}
+
+function renderSummary() {
+  if (!lastResults) return;
+  const { S0, K, investment, optionCost, sharesStock, contracts, premium, optType } = lastResults;
+
+  document.getElementById('stockBE').textContent = '$' + S0.toFixed(2);
+
+  let optBE;
+  if (optType === 'call') {
+    optBE = K + premium;
+  } else {
+    optBE = K - premium;
+  }
+  document.getElementById('optionBE').textContent = '$' + optBE.toFixed(2);
+
+  document.getElementById('stockMaxLoss').textContent = formatMoney(-investment);
+  document.getElementById('optionMaxLoss').textContent = formatMoney(-optionCost);
+
+  const targetPrice = optType === 'call' ? S0 * 1.2 : S0 * 0.8;
+  const stockPL20 = sharesStock * (targetPrice - S0);
+  let intrinsic20;
+  if (optType === 'call') {
+    intrinsic20 = Math.max(targetPrice - K, 0);
+  } else {
+    intrinsic20 = Math.max(K - targetPrice, 0);
+  }
+  const optPL20 = (intrinsic20 * contracts * 100) - optionCost;
+
+  const label = optType === 'call' ? '+20%' : '-20%';
+  document.querySelector('#stockUpside').closest('.summary-card').querySelector('.label').textContent = 'Stock P&L at ' + label;
+  document.querySelector('#optionUpside').closest('.summary-card').querySelector('.label').textContent = 'Option P&L at ' + label;
+
+  const stockEl = document.getElementById('stockUpside');
+  stockEl.textContent = formatMoney(stockPL20) + ' (' + formatPct(stockPL20/investment*100) + ')';
+  stockEl.className = 'value ' + (stockPL20 >= 0 ? 'green' : 'red');
+
+  const optEl = document.getElementById('optionUpside');
+  optEl.textContent = formatMoney(optPL20) + ' (' + formatPct(optPL20/optionCost*100) + ')';
+  optEl.className = 'value ' + (optPL20 >= 0 ? 'green' : 'red');
+
+  const notional = contracts * 100 * S0;
+  const leverageRatio = optionCost > 0 ? (notional / optionCost).toFixed(1) : 'N/A';
+  document.getElementById('leverage').textContent = leverageRatio + 'x';
+
+  const riskPct = (optionCost / investment * 100).toFixed(1);
+  document.getElementById('capitalRisk').textContent = formatMoney(optionCost) + ' (' + riskPct + '%)';
+}
+
+function renderTable() {
+  if (!lastResults) return;
+  const { prices, stockPL_expiry, optionPL_expiry, stockPL_mid, optionPL_mid, S0, investment, optionCost } = lastResults;
+  const isExpiry = currentView === 'expiry';
+  const optData = isExpiry ? optionPL_expiry : optionPL_mid;
+  const stkData = isExpiry ? stockPL_expiry : stockPL_mid;
+
+  const step = Math.max(1, Math.floor(prices.length / 12));
+  const tbody = document.getElementById('scenarioBody');
+  tbody.innerHTML = '';
+
+  for (let i = 0; i < prices.length; i += step) {
+    const price = prices[i];
+    const pctMove = ((price - S0) / S0) * 100;
+    const sPL = stkData[i];
+    const oPL = optData[i];
+    const sROI = (sPL / investment) * 100;
+    const oROI = optionCost > 0 ? (oPL / optionCost) * 100 : 0;
+
+    let winner = '--';
+    let winClass = '';
+    if (sPL > oPL) { winner = 'Stock'; winClass = 'green'; }
+    else if (oPL > sPL) { winner = 'Option'; winClass = 'purple'; }
+    else { winner = 'Tie'; winClass = ''; }
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>$${price.toFixed(2)}</td>
+      <td>${formatPct(pctMove)}</td>
+      <td class="${sPL >= 0 ? 'green' : 'red'}">${formatMoney(sPL)}</td>
+      <td class="${sROI >= 0 ? 'green' : 'red'}">${formatPct(sROI)}</td>
+      <td class="${oPL >= 0 ? 'green' : 'red'}">${formatMoney(oPL)}</td>
+      <td class="${oROI >= 0 ? 'green' : 'red'}">${formatPct(oROI)}</td>
+      <td class="${winClass}">${winner}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function switchView(el) {
+  document.querySelectorAll('.scenario-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentView = el.dataset.view;
+  renderChart();
+  renderTable();
+}
+
+// Run default calc on load
+calculate();
+</script>
+</body>
+</html>
